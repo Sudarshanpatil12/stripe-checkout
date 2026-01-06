@@ -5,6 +5,8 @@ import ProductsPage from "./pages/ProductsPage";
 import CartPage from "./pages/CartPage";
 import SuccessPage from "./pages/SuccessPage";
 import FailurePage from "./pages/FailurePage";
+import Categories from "./components/Categories";
+import Footer from "./components/Footer";
 
 function App() {
 
@@ -21,6 +23,10 @@ function App() {
           element={<CartPage />}
         />
         <Route
+          path="/categories"
+          element={<Categories />}
+        />
+        <Route
           path="/success"
           element={<SuccessPage />}
         />
@@ -29,6 +35,7 @@ function App() {
           element={<FailurePage />}
         />
       </Routes>
+      <Footer />
 
       <ToastContainer
         theme="colored"

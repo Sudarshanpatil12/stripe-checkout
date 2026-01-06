@@ -1,60 +1,77 @@
 import type { IProduct } from '@/types';
-import React from 'react'
+import React from 'react';
 import { Button } from './ui/button';
 import { Minus, Plus } from 'lucide-react';
 import { useCart } from '@/context/CartContext';
 
 const ProductCard = ({ product }: { product: IProduct }) => {
-    const { cartItems,changeQuantity, setCartItems } = useCart();
+  const { cartItems, changeQuantity } = useCart();
 
-    
+  const quantity =
+    cartItems.find(item => item.productId === product.id)?.quantity || 0;
 
-    const quantity = cartItems.find((item)=>item.productId===product.id)?.quantity||0
   return (
-    <div className=" flex flex-col gap-2 w-[280px]  shadow-md rounded-sm p-2 ">
+    <div className="flex flex-col gap-3 w-[280px] bg-white shadow-md rounded-lg overflow-hidden hover:shadow-lg transition-shadow duration-200">
+      {/* Full image */}
       <img
         src={product.images[0]}
-        alt="img"
+        alt={product.title}
+        className="w-full object-cover"
       />
-      <h3 className=" font-bold text-[18px] ">{product.title}</h3>
-      <div className="flex items-center gap-2 ">
-        {product.tags.map(tag => (
-          <div
-            className="flex rounded-2xl px-2 py-1 shadow bg-[#baf8b4] "
-            key={tag}>
-            {tag}
-          </div>
-        ))}
-          </div>
-          
-          <p className=' font-semibold ' >Rs { product.price}</p>
 
-      <p className=" text-wrap text-ellipsis line-clamp-2 overflow-hidden ">
-        {product.description}
-      </p>
+      {/* Content */}
+      <div className="p-3 flex flex-col gap-2">
+        {/* Title */}
+        <h3 className="font-semibold text-lg text-gray-800 truncate">
+          {product.title}
+        </h3>
 
-      {/* add to cart */}
-
-      {Boolean(quantity) ? (
-        <div className="flex items-center gap-2 ">
-          <Button
-            className=""
-            onClick={() => changeQuantity('decrement', product)}>
-            <Minus />{' '}
-          </Button>
-                  <span>{ quantity}</span>
-
-          <Button onClick={() => changeQuantity('increment', product)}>
-            <Plus />{' '}
-          </Button>
+        {/* Tags */}
+        <div className="flex flex-wrap gap-2">
+          {product.tags.map(tag => (
+            <span
+              key={tag}
+              className="text-xs px-2 py-1 rounded-full bg-green-100 text-green-700 font-medium">
+              {tag}
+            </span>
+          ))}
         </div>
-      ) : (
-        <Button onClick={() => changeQuantity('increment', product)}>
-          Add to cart
-        </Button>
-      )}
+
+        {/* Price */}
+        <p className="text-lg font-bold text-gray-900">₹{product.price}</p>
+
+        {/* Description */}
+        <p className="text-sm text-gray-600 line-clamp-2">
+          {product.description}
+        </p>
+
+        {/* Cart Controls */}
+        {quantity > 0 ? (
+          <div className="flex items-center gap-3 mt-2">
+            <Button
+              variant="outline"
+              size="icon"
+              onClick={() => changeQuantity('decrement', product)}>
+              <Minus className="h-4 w-4" />
+            </Button>
+            <span className="font-medium">{quantity}</span>
+            <Button
+              variant="outline"
+              size="icon"
+              onClick={() => changeQuantity('increment', product)}>
+              <Plus className="h-4 w-4" />
+            </Button>
+          </div>
+        ) : (
+          <Button
+            className="mt-2 w-full"
+            onClick={() => changeQuantity('increment', product)}>
+            Add to Cart
+          </Button>
+        )}
+      </div>
     </div>
   );
 };
 
-export default ProductCard
+export default ProductCard;

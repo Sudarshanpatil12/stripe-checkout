@@ -1,29 +1,25 @@
-import Order from "../models/order.model.js";
-import bcrypt from "bcryptjs";
+import Order from '../models/order.model.js';
+import bcrypt from 'bcryptjs';
 import dotenv from 'dotenv';
-import Stripe from "stripe";
+import Stripe from 'stripe';
 
-
-dotenv.config()
-
-
+dotenv.config();
 
 const stripe = new Stripe(process.env.STRIPE_SECRET_KEY);
 
 export const checkout = async (req, res) => {
-    const { totalAmount } = req.body;
+  const { totalAmount } = req.body;
 
-    try {
+  try {
     const order = await Order.create(req.body);
-      
+
     const session = await stripe.checkout.sessions.create({
       payment_method_types: ['card'],
 
-        mode: 'payment',
+      mode: 'payment',
       metadata: {
-  orderId: order._id.toString()
-},
-
+        orderId: order._id.toString(),
+      },
 
       line_items: [
         {
@@ -32,7 +28,7 @@ export const checkout = async (req, res) => {
             product_data: {
               name: 'Products',
             },
-            unit_amount: Math.round(totalAmount*100), // $20.00
+            unit_amount: Math.round(totalAmount * 100), // $20.00
           },
           quantity: 1,
         },
@@ -42,18 +38,17 @@ export const checkout = async (req, res) => {
         'http://localhost:5173/success?session_id={CHECKOUT_SESSION_ID}',
       cancel_url: 'http://localhost:5173/failed',
     });
-        
-        // console.log(session)
 
-        await Order.findByIdAndUpdate(order._id, {transactionId:session.id})
+    // console.log(session)
+
+    await Order.findByIdAndUpdate(order._id, { transactionId: session.id });
 
     res.json({ url: session.url });
-    } catch (err) {
-        console.log(err)
+  } catch (err) {
+    console.log(err);
     res.status(500).json({ error: err.message });
   }
 };
-
 
 export const webhook = async (req, res) => {
   const sig = req.headers['stripe-signature'];
@@ -77,10 +72,10 @@ export const webhook = async (req, res) => {
       const session = event.data.object;
 
       await Order.findOneAndUpdate(
-        { transactionId: session.id }, 
+        { transactionId: session.id },
         {
           status: 'success',
-        //   transactionId: session.payment_intent || session.id,
+          //   transactionId: session.payment_intent || session.id,
         }
       );
 
@@ -105,7 +100,6 @@ export const webhook = async (req, res) => {
     res.status(500).json({ error: 'Webhook handler failed' });
   }
 };
-
 
 // export const webhook = async(req, res) => {
 //   const sig = req.headers['stripe-signature'];

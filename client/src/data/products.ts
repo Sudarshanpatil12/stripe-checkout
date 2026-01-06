@@ -8,7 +8,7 @@ const products = [
         description:
           "The iPhone 5s is a classic smartphone known for its compact design and advanced features during its release. While it's an older model, it still provides a reliable user experience.",
         category: 'smartphones',
-        price: 199.99,
+        price: 0.0,
         discountPercentage: 12.91,
         rating: 2.83,
         stock: 25,
