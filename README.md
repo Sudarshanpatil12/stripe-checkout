@@ -72,3 +72,4 @@ cd client
 npm install
 npm run dev
 
+"# stripe-checkout" 
